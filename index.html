@@ -642,7 +642,7 @@
     // ============================================
     function showMessage(text, type) {
       const messageDiv = document.getElementById('message');
-      messageDiv.innerHTML = <div class="status ${type}">${text}</div>;
+      messageDiv.innerHTML = `<div class="status ${type}">${text}</div>`;
       
       // Auto-hide success messages
       if (type === 'success') {
