@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LANYARD ATTENDANCE AKTUARIA 2025</title>
+  
+  <!-- Apps Script requirement -->
+  <base target="_top">
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      background: #f5f5f5;
+    }
+    
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    h2 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #34495e;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+    
+    .btn-success {
+      background: #2ecc71;
+      color: white;
+    }
+    
+    .btn-warning {
+      background: #e74c3c;
+      color: white;
+    }
+    
+    .btn:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    
+    video, canvas {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      margin: 15px auto;
+      display: block;
+      background: #000;
+    }
+    
+    .video-container {
+      text-align: center;
+      margin: 20px 0;
+      padding: 20px;
+      border: 2px dashed #ddd;
+      border-radius: 10px;
+    }
+    
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    
+    .location-info {
+      background: #e8f4fc;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #3498db;
+    }
+    
+    .permission-help {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+    
+    .status-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e74c3c;
+    }
+    
+    .status-dot.ready {
+      background: #2ecc71;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 LANYARD ATTENDANCE AKTUARIA 2025</h2>
+    
+    <!-- Permission Help -->
+    <div class="permission-help">
+      <strong>Note:</strong> Please allow camera & location permissions when prompted.
+      If blocked, click the lock/camera icon in address bar and change to "Allow".
+    </div>
+    
+    <!-- Student Info -->
+    <div class="form-group">
+      <label for="nim">Student ID</label>
+      <input type="text" id="nim" placeholder="Enter Student ID" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Enter your full name" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="status">Attendance Status</label>
+      <select id="status">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+      </select>
+    </div>
+    
+    <!-- Camera Section -->
+    <div class="video-container">
+      <button class="btn btn-primary" onclick="startCamera()" id="cameraBtn">
+        Start Camera
+      </button>
+      
+      <video id="video" playsinline autoplay muted></video>
+      <canvas id="canvas"></canvas>
+      
+      <button class="btn btn-warning" onclick="takePhoto()" id="photoBtn" disabled>
+        Take Photo
+      </button>
+    </div>
+    
+    <!-- Location Section -->
+    <button class="btn btn-primary" onclick="getLocation()" id="locationBtn">
+      Get Location
+    </button>
+    
+    <div id="locationInfo" class="location-info">
+      Location not captured yet
+    </div>
+    
+    <!-- Status Indicators -->
+    <div class="status-indicator">
+      <div class="status-item">
+        <div class="status-dot" id="studentStatus"></div>
+        <span>Student Info</span>
+      </div>
+      <div class="status-item">
+        <div class="status-dot" id="photoStatus"></div>
+        <span>Photo</span>
+      </div>
+      <div class="status-item">
+        <div class="status-dot" id="locationStatus"></div>
+        <span>Location</span>
+      </div>
+    </div>
+    
+    <!-- Submit Button -->
+    <button class="btn btn-success" onclick="submitAttendance()" id="submitBtn" disabled>
+      Submit Attendance
+    </button>
+    
+    <!-- Status Messages -->
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // HOSTING MANDIRI VERSION - PAKAI FETCH
+    // ============================================
+    
+    // GANTI URL INI DENGAN URL APPS SCRIPT KAMU!
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwUImyJuCcl-qxKT1sqtOs5hraYExiO7wUe6YMZusSwXG5weTr_fWeYVLgXmoMUxJZDmQ/exec';
+    
+    let cameraStream = null;
+    let photoTaken = false;
+    let locationData = null;
+    
+    // ============================================
+    // INITIALIZE
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Page loaded - Hosting Mandiri Mode');
+      
+      // Add event listeners for form validation
+      document.getElementById('nim').addEventListener('input', updateUI);
+      document.getElementById('name').addEventListener('input', updateUI);
+      
+      updateUI();
+      
+      // CEK KONEKSI KE APPS SCRIPT (Opsional)
+      fetch(APPS_SCRIPT_URL + '?test=1')
+        .then(response => console.log('Apps Script response:', response.status))
+        .catch(err => console.log('Apps Script not responding yet:', err));
+    });
+    
+    // ============================================
+    // UPDATE UI STATUS
+    // ============================================
+    function updateUI() {
+      const nim = document.getElementById('nim').value.trim();
+      const name = document.getElementById('name').value.trim();
+      
+      // Update status dots
+      document.getElementById('studentStatus').className = 
+        'status-dot' + (nim && name ? ' ready' : '');
+      
+      document.getElementById('photoStatus').className = 
+        'status-dot' + (photoTaken ? ' ready' : '');
+      
+      document.getElementById('locationStatus').className = 
+        'status-dot' + (locationData ? ' ready' : '');
+      
+      // Enable/disable submit button
+      const canSubmit = nim && name && photoTaken && locationData;
+      document.getElementById('submitBtn').disabled = !canSubmit;
+    }
+    
+    // ============================================
+    // CAMERA FUNCTIONS
+    // ============================================
+    async function startCamera() {
+      console.log('Starting camera...');
+      
+      const video = document.getElementById('video');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const photoBtn = document.getElementById('photoBtn');
+      
+      showMessage('Requesting camera access...', 'info');
+      
+      try {
+        // Stop any existing stream
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+        }
+        
+        // Request camera - SIMPLE CONSTRAINTS
+       cameraStream = await navigator.mediaDevices.getUserMedia({
+  video: {
+    facingMode: "user",
+    width: { ideal: 1280 },
+    height: { ideal: 720 }
+  },
+  audio: false
+});
+        
+        // Display video
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        
+        // Update UI
+        cameraBtn.textContent = 'Restart Camera';
+        photoBtn.disabled = false;
+        
+        showMessage('Camera ready! Click "Take Photo"', 'success');
+        
+        // Auto-play
+        video.play().catch(e => {
+          console.warn('Auto-play issue:', e);
+        });
+        
+      } catch (error) {
+        console.error('Camera error:', error);
+        
+        let errorMsg = 'Camera Error: ';
+        if (error.name === 'NotAllowedError') {
+          errorMsg = 'Camera permission denied. ';
+          errorMsg += 'Please allow camera access and refresh page.';
+        } else if (error.name === 'NotFoundError') {
+          errorMsg = 'No camera found.';
+        } else {
+          errorMsg += error.message;
+        }
+        
+        showMessage(errorMsg, 'error');
+      }
+    }
+    
+    function takePhoto() {
+      console.log('Taking photo...');
+      
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      
+      if (!cameraStream) {
+        showMessage('Start camera first!', 'error');
+        return;
+      }
+      
+      try {
+        // Set canvas size
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        
+        // Draw video frame
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Add timestamp
+        ctx.font = '14px Arial';
+        ctx.fillStyle = 'white';
+        ctx.fillText('Attendance: ' + new Date().toLocaleString(), 10, 20);
+        
+        // Show canvas, hide video
+        canvas.style.display = 'block';
+        video.style.display = 'none';
+        
+        // Stop camera
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        
+        // Update state
+        photoTaken = true;
+        document.getElementById('photoBtn').disabled = true;
+        
+        showMessage('Photo captured!', 'success');
+        updateUI();
+        
+      } catch (error) {
+        showMessage('Error taking photo: ' + error.message, 'error');
+      }
+    }
+    
+    // ============================================
+    // LOCATION FUNCTIONS
+    // ============================================
+    function getLocation() {
+      console.log('Getting location...');
+      
+      if (!navigator.geolocation) {
+        showMessage('Geolocation not supported', 'error');
+        return;
+      }
+      
+      const locationBtn = document.getElementById('locationBtn');
+      locationBtn.disabled = true;
+      locationBtn.textContent = 'Getting location...';
+      
+      showMessage('Getting your location...', 'info');
+      
+      navigator.geolocation.getCurrentPosition(
+        // Success
+        function(position) {
+          const lat = position.coords.latitude.toFixed(6);
+          const lng = position.coords.longitude.toFixed(6);
+          const accuracy = Math.round(position.coords.accuracy);
+          
+          locationData = {
+            lat: lat,
+            lng: lng,
+            accuracy: accuracy,
+            mapUrl: 'https://maps.google.com?q=' + lat + ',' + lng
+          };
+          
+          // Display location
+          document.getElementById('locationInfo').innerHTML = `
+            <strong>Location Captured ✓</strong><br>
+            Latitude: ${lat}<br>
+            Longitude: ${lng}<br>
+            Accuracy: ${accuracy} meters<br>
+            <a href="${locationData.mapUrl}" target="_blank">View on Google Maps</a>
+          `;
+          
+          showMessage('Location saved!', 'success');
+          
+          // Reset button
+          locationBtn.disabled = false;
+          locationBtn.textContent = 'Get Location';
+          
+          updateUI();
+        },
+        // Error
+        function(error) {
+          let errorMsg = 'Location error: ';
+          
+          if (error.code === error.PERMISSION_DENIED) {
+            errorMsg = 'Location permission denied. Please allow location access.';
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            errorMsg = 'Location unavailable. Check GPS/WiFi.';
+          } else if (error.code === error.TIMEOUT) {
+            errorMsg = 'Location request timeout. Try again.';
+          }
+          
+          showMessage(errorMsg, 'error');
+          
+          // Reset button
+          locationBtn.disabled = false;
+          locationBtn.textContent = 'Get Location';
+        },
+        // Options
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+    
+    // ============================================
+    // SUBMIT ATTENDANCE - DIPERBAIKI UNTUK HOSTING MANDIRI
+    // ============================================
+    function submitAttendance() {
+      console.log('Submitting attendance...');
+      
+      const nim = document.getElementById('nim').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const status = document.getElementById('status').value;
+      const canvas = document.getElementById('canvas');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      // Validation
+      if (!nim || !name) {
+        showMessage('Fill Student ID and Name!', 'error');
+        return;
+      }
+      
+      if (!photoTaken) {
+        showMessage('Take photo first!', 'error');
+        return;
+      }
+      
+      if (!locationData) {
+        showMessage('Get location first!', 'error');
+        return;
+      }
+      
+      // Get photo data
+      const photoData = canvas.toDataURL('image/jpeg', 0.8);
+      
+      // Prepare data - PASTIKAN NAMA FIELD SESUAI BACKEND
+      const data = {
+        nim: nim,
+        name: name,
+        status: status,
+        photoBase64: photoData,  // Diganti dari 'photo' ke 'photoBase64' agar sesuai backend
+        latitude: locationData.lat,
+        longitude: locationData.lng,
+        accuracy: locationData.accuracy,
+        mapUrl: locationData.mapUrl,
+        timestamp: new Date().toISOString()
+      };
+      
+      console.log('Data to submit:', Object.keys(data));
+      console.log('Photo data length:', photoData.length);
+      
+      // Show loading
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+      showMessage('Saving to spreadsheet...', 'info');
+      
+      // PAKAI FETCH, BUKAN google.script.run
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8', // PENTING: text/plain biar ga kena CORS
+        },
+        body: JSON.stringify(data) // Kirim sebagai JSON string
+      })
+      .then(response => {
+        console.log('Response status:', response.status);
+        return response.text();
+      })
+      .then(text => {
+        console.log('Response text:', text);
+        
+        try {
+          // Coba parse sebagai JSON
+          const result = JSON.parse(text);
+          
+          if (result.success) {
+            showMessage(`
+              <strong>Attendance Saved Successfully!</strong><br>
+              Student: ${name}<br>
+              ID: ${nim}<br>
+              Status: ${status}
+            `, 'success');
+            
+            // Reset form after 3 seconds
+            setTimeout(function() {
+              resetForm();
+              showMessage('Ready for next attendance', 'info');
+            }, 3000);
+          } else {
+            showMessage('Error: ' + (result.message || 'Unknown error'), 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Attendance';
+          }
+        } catch(e) {
+          // Kalau bukan JSON, mungkin pesan sukses biasa
+          if (text.includes('success') || text.length < 100) {
+            showMessage('Attendance saved!', 'success');
+            setTimeout(resetForm, 3000);
+          } else {
+            showMessage('Response: ' + text.substring(0, 100), 'info');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Attendance';
+          }
+        }
+      })
+      .catch(error => {
+        console.error('Fetch error:', error);
+        showMessage('Failed to save: ' + error.message, 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Attendance';
+      });
+    }
+    
+    // ============================================
+    // RESET FORM
+    // ============================================
+    function resetForm() {
+      console.log('Resetting form...');
+      
+      // Clear inputs
+      document.getElementById('nim').value = '';
+      document.getElementById('name').value = '';
+      
+      // Clear camera
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      
+      // Hide media
+      document.getElementById('video').style.display = 'none';
+      document.getElementById('canvas').style.display = 'none';
+      document.getElementById('video').srcObject = null;
+      
+      // Reset buttons
+      document.getElementById('cameraBtn').textContent = 'Start Camera';
+      document.getElementById('photoBtn').disabled = true;
+      
+      // Clear location
+      document.getElementById('locationInfo').innerHTML = 'Location not captured yet';
+      locationData = null;
+      
+      // Reset state
+      photoTaken = false;
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').textContent = 'Submit Attendance';
+      
+      updateUI();
+    }
+    
+    // ============================================
+    // SHOW MESSAGE
+    // ============================================
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.innerHTML = <div class="status ${type}">${text}</div>;
+      
+      // Auto-hide success messages
+      if (type === 'success') {
+        setTimeout(function() {
+          if (messageDiv.innerHTML.includes('success')) {
+            messageDiv.innerHTML = '';
+          }
+        }, 5000);
+      }
+    }
+  </script>
+</body>
+</html>
